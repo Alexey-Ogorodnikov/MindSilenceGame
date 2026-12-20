@@ -43,11 +43,13 @@ fun AppRoute( // Chooses menu / training / highscores from two flags.
                 onOpenHighScores = { viewModel.onEvent(AppUiEvent.OpenHighScores) }, // From the session-complete dialog.
                 onBack = { viewModel.onEvent(AppUiEvent.LeaveTraining) }, // System Back or Leave training.
                 modifier = modifier, // Fill the host.
+                fibonacciLevels = state.fibonacciTraining, // Classic or Fibonacci lengths.
             ) // End GameRoute.
         } // End training branch.
         else -> { // Default after splash: menu.
-            MenuRoute( // Training button and How to train; no highscores from here.
-                onOpenTraining = { viewModel.onEvent(AppUiEvent.OpenTraining) }, // Only menu effect that leaves this screen.
+            MenuRoute( // Training buttons and How to train; no highscores from here.
+                onOpenTraining = { viewModel.onEvent(AppUiEvent.OpenTraining) }, // Classic training.
+                onOpenFibonacciTraining = { viewModel.onEvent(AppUiEvent.OpenFibonacciTraining) }, // Fibonacci training.
                 modifier = modifier, // Fill the host.
             ) // End MenuRoute.
         } // End menu branch.

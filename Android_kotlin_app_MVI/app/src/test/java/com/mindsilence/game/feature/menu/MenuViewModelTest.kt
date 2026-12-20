@@ -5,8 +5,6 @@ import com.mindsilence.game.feature.game.MainDispatcherRule
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -16,13 +14,23 @@ class MenuViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `open how to train shows dialog`() = runTest {
+    fun `open how to train shows silence dialog`() = runTest {
         val viewModel = MenuViewModel()
 
         viewModel.onEvent(MenuUiEvent.OpenHowToTrain)
         runCurrent()
 
-        assertTrue(viewModel.state.value.showHowToTrain)
+        assertEquals(HowToTrainDialog.Silence, viewModel.state.value.howToTrainDialog)
+    }
+
+    @Test
+    fun `open how to train positive shows positive dialog`() = runTest {
+        val viewModel = MenuViewModel()
+
+        viewModel.onEvent(MenuUiEvent.OpenHowToTrainPositive)
+        runCurrent()
+
+        assertEquals(HowToTrainDialog.Positive, viewModel.state.value.howToTrainDialog)
     }
 
     @Test
@@ -34,7 +42,7 @@ class MenuViewModelTest {
         viewModel.onEvent(MenuUiEvent.DismissHowToTrain)
         runCurrent()
 
-        assertFalse(viewModel.state.value.showHowToTrain)
+        assertEquals(HowToTrainDialog.Hidden, viewModel.state.value.howToTrainDialog)
     }
 
     @Test
@@ -44,7 +52,7 @@ class MenuViewModelTest {
         viewModel.onEvent(MenuUiEvent.DismissHowToTrain)
         runCurrent()
 
-        assertFalse(viewModel.state.value.showHowToTrain)
+        assertEquals(HowToTrainDialog.Hidden, viewModel.state.value.howToTrainDialog)
     }
 
     @Test
@@ -56,6 +64,19 @@ class MenuViewModelTest {
             runCurrent()
 
             assertEquals(MenuUiEffect.NavigateToTraining, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `open fibonacci training emits navigate effect`() = runTest {
+        val viewModel = MenuViewModel()
+
+        viewModel.effects.test {
+            viewModel.onEvent(MenuUiEvent.OpenFibonacciTraining)
+            runCurrent()
+
+            assertEquals(MenuUiEffect.NavigateToFibonacciTraining, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }

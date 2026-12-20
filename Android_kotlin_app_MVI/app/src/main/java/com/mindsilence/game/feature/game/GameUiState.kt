@@ -23,9 +23,10 @@ data class GameUiState( // Derived duration/progress live as getters.
     val level: Int = 0, // 0 in Idle; 1+ while Running.
     val elapsedSecAtLevel: Int = 0, // Seconds into the current level.
     val sessionSummary: SessionSummary? = null, // Non-null shows the complete dialog.
+    val fibonacciLevels: Boolean = false, // True on the Fibonacci training screen.
 ) { // Start derived properties.
-    val requiredSecAtLevel: Int // Seconds to finish this level (5, 10, 15, 30, …).
-        get() = durationForLevel(level) // 0 when level is 0 (Idle).
+    val requiredSecAtLevel: Int // Seconds to finish this level.
+        get() = durationForTrainingLevel(level, fibonacciLevels) // 0 when level is 0 (Idle).
 
     val progressFraction: Float // Linear bar for the current level only.
         get() { // Avoid divide-by-zero on Idle.

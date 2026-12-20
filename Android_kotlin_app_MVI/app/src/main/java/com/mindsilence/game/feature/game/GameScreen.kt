@@ -68,9 +68,11 @@ fun GameRoute( // AppRoute supplies repo and nav lambdas.
     onOpenHighScores: () -> Unit, // OpenHighScores on the app VM.
     onBack: () -> Unit, // LeaveTraining on the app VM.
     modifier: Modifier = Modifier, // Host fill.
+    fibonacciLevels: Boolean = false, // Fibonacci lengths when opened from that menu button.
 ) { // Start GameRoute body.
     val viewModel: GameViewModel = viewModel( // Destroyed when highscores replaces this route.
-        factory = GameViewModelFactory(progressRepository), // Shared prefs repo.
+        key = if (fibonacciLevels) "fibonacci" else "classic", // Separate VM if the schedule changes.
+        factory = GameViewModelFactory(progressRepository, fibonacciLevels), // Shared prefs repo.
     ) // End viewModel().
     val state = viewModel.state.collectAsStateWithLifecycle().value // Phase, level, summary.
 
