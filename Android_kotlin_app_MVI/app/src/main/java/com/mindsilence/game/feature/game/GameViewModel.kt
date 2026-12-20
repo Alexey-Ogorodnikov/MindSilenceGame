@@ -20,9 +20,10 @@ import kotlinx.coroutines.launch // Tick, haptic, keep-screen-on, navigate.
  */
 class GameViewModel( // All session rules live here, not in GameScreen.
     private val progressRepository: GameProgressRepository = InMemoryGameProgressRepository(), // Tests default to memory; device uses prefs.
+    private val fibonacciLevels: Boolean = false, // Which menu button opened this screen; lengths are shared.
 ) : ViewModel() { // Scoped to GameRoute; destroyed when highscores is shown.
 
-    private val _state = MutableStateFlow(GameUiState()) // Idle, no summary.
+    private val _state = MutableStateFlow(GameUiState(fibonacciLevels = fibonacciLevels)) // Idle, no summary.
     val state: StateFlow<GameUiState> = _state.asStateFlow() // GameScreen renders this snapshot.
 
     private val _effects = Channel<GameUiEffect>(Channel.BUFFERED) // Buffer so ticks and clicks are not dropped.
@@ -56,7 +57,7 @@ class GameViewModel( // All session rules live here, not in GameScreen.
 
         val levelReached = _state.value.level // Current level at Thought.
         val elapsedSecAtLevel = _state.value.elapsedSecAtLevel // Partial time on this level.
-        val totalSeconds = totalSessionSeconds(levelReached, elapsedSecAtLevel) // Sum of completed levels + elapsed.
+        val totalSeconds = totalSessionSeconds(levelReached, elapsedSecAtLevel, fibonacciLevels) // Sum of completed levels + elapsed.
         val bestToday = progressRepository.recordSession(levelReached, totalSeconds) // Persist today; returns today's best.
 
         stopTicking() // No more 1s updates.
@@ -135,7 +136,7 @@ class GameViewModel( // All session rules live here, not in GameScreen.
             if (current.phase != GamePhase.Running) return@update current // Stale tick after Thought.
 
             val nextElapsed = current.elapsedSecAtLevel + 1 // Count this second.
-            val required = current.requiredSecAtLevel // 5, 10, 15, 30, … for this level.
+            val required = current.requiredSecAtLevel // 5, 8, 13, 21, 34, … for this level.
 
             if (nextElapsed >= required) { // Level complete; no LevelComplete UI.
                 current.copy( // Next level starts immediately.

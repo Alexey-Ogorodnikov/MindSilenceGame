@@ -52,14 +52,14 @@ class GameViewModelTest {
     }
 
     @Test
-    fun `ten seconds on level two advances to level three`() = runTest {
+    fun `eight seconds on level two advances to level three`() = runTest {
         val viewModel = GameViewModel()
         viewModel.onEvent(GameUiEvent.Start)
         runCurrent()
 
         advanceTimeBy(5_000)
         runCurrent()
-        advanceTimeBy(10_000)
+        advanceTimeBy(8_000)
         runCurrent()
 
         assertEquals(3, viewModel.state.value.level)
@@ -192,8 +192,8 @@ class GameViewModelTest {
         assertEquals(0, totalSessionSeconds(level = 0, elapsedSecAtLevel = 5))
         assertEquals(0, totalSessionSeconds(level = 1, elapsedSecAtLevel = 0))
         assertEquals(5, totalSessionSeconds(level = 2, elapsedSecAtLevel = 0))
-        assertEquals(15, totalSessionSeconds(level = 3, elapsedSecAtLevel = 0))
-        assertEquals(16, totalSessionSeconds(level = 3, elapsedSecAtLevel = 1))
+        assertEquals(13, totalSessionSeconds(level = 3, elapsedSecAtLevel = 0))
+        assertEquals(14, totalSessionSeconds(level = 3, elapsedSecAtLevel = 1))
     }
 
     @Test
@@ -204,29 +204,62 @@ class GameViewModelTest {
 
         advanceTimeBy(5_000)
         runCurrent()
-        advanceTimeBy(10_000)
+        advanceTimeBy(8_000)
         runCurrent()
 
         viewModel.onEvent(GameUiEvent.Thought)
         runCurrent()
 
         assertEquals(
-            SessionSummary(levelReached = 3, bestToday = 3, totalSeconds = 15),
+            SessionSummary(levelReached = 3, bestToday = 3, totalSeconds = 13),
             viewModel.state.value.sessionSummary,
         )
     }
 
     @Test
-    fun `durationForLevel returns 5 10 then doubles from 15`() {
+    fun `durationForLevel returns 5 8 then sums previous lengths`() {
         assertEquals(0, durationForLevel(0))
         assertEquals(0, durationForLevel(-1))
         assertEquals(5, durationForLevel(1))
-        assertEquals(10, durationForLevel(2))
-        assertEquals(15, durationForLevel(3))
-        assertEquals(30, durationForLevel(4))
-        assertEquals(60, durationForLevel(5))
-        assertEquals(120, durationForLevel(6))
-        assertEquals(240, durationForLevel(7))
+        assertEquals(8, durationForLevel(2))
+        assertEquals(13, durationForLevel(3))
+        assertEquals(21, durationForLevel(4))
+        assertEquals(34, durationForLevel(5))
+    }
+
+    @Test
+    fun `durationForFibonacciLevel returns 5 8 then sums previous lengths`() {
+        assertEquals(0, durationForFibonacciLevel(0))
+        assertEquals(0, durationForFibonacciLevel(-1))
+        assertEquals(5, durationForFibonacciLevel(1))
+        assertEquals(8, durationForFibonacciLevel(2))
+        assertEquals(13, durationForFibonacciLevel(3))
+        assertEquals(21, durationForFibonacciLevel(4))
+        assertEquals(34, durationForFibonacciLevel(5))
+    }
+
+    @Test
+    fun `fibonacci start uses five seconds on level one`() = runTest {
+        val viewModel = GameViewModel(fibonacciLevels = true)
+
+        viewModel.onEvent(GameUiEvent.Start)
+        runCurrent()
+
+        assertEquals(5, viewModel.state.value.requiredSecAtLevel)
+
+        advanceTimeBy(5_000)
+        runCurrent()
+
+        assertEquals(2, viewModel.state.value.level)
+        assertEquals(8, viewModel.state.value.requiredSecAtLevel)
+
+        viewModel.onEvent(GameUiEvent.Thought)
+        runCurrent()
+
+        assertEquals(
+            SessionSummary(levelReached = 2, bestToday = 2, totalSeconds = 5),
+            viewModel.state.value.sessionSummary,
+        )
     }
 
     @Test
@@ -359,8 +392,8 @@ class GameViewModelTest {
             level = 2,
             elapsedSecAtLevel = 5,
         )
-        assertEquals(10, running.requiredSecAtLevel)
-        assertEquals(0.5f, running.progressFraction, 0.0001f)
+        assertEquals(8, running.requiredSecAtLevel)
+        assertEquals(0.625f, running.progressFraction, 0.0001f)
     }
 
     @Test

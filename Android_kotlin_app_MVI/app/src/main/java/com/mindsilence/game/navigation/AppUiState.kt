@@ -7,4 +7,5 @@ import androidx.compose.runtime.Immutable // Stable snapshot for Compose equalit
 data class AppUiState( // Two flags; not a back stack.
     val inTraining: Boolean = false, // True after OpenTraining; stays true under highscores.
     val showHighScores: Boolean = false, // True after OpenHighScores; takes precedence in AppRoute.
+    val fibonacciTraining: Boolean = false, // True after OpenFibonacciTraining; selects Fibonacci lengths.
 ) // End AppUiState.

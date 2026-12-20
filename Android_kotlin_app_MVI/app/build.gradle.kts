@@ -17,8 +17,8 @@ android { // Android application configuration
         applicationId = "com.mindsilence.game" // Play Store / device package name
         minSdk = 26 // lowest supported Android version (8.0)
         targetSdk = 36 // behavior target API
-        versionCode = 1 // integer version for Play updates
-        versionName = "1.0" // user-visible version string
+        versionCode = 3 // integer version for Play updates; must exceed any code already uploaded
+        versionName = "1.1" // user-visible version string
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" // runner for androidTest
     }
@@ -103,6 +103,7 @@ dependencies { // module classpath
     androidTestImplementation(platform(libs.androidx.compose.bom)) // same Compose versions in androidTest
     androidTestImplementation(libs.androidx.compose.ui.test.junit4) // Compose UI test APIs
     androidTestImplementation(libs.androidx.junit) // AndroidX JUnit extensions for instrumented tests
+    androidTestImplementation(libs.androidx.espresso.core) // Espresso 3.7; Compose BOM still pulls 3.5
 
     debugImplementation(libs.androidx.compose.ui.tooling) // interactive Compose preview tooling (debug)
     debugImplementation(libs.androidx.compose.ui.test.manifest) // test Activity manifest for Compose tests
