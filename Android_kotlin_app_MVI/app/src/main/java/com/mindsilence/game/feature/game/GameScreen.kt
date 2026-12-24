@@ -116,7 +116,11 @@ fun GameRoute( // AppRoute supplies repo and nav lambdas.
     GameScreen( // Stateless layout.
         state = state, // Snapshot.
         onStartClick = { viewModel.onEvent(GameUiEvent.Start) }, // Idle only (VM ignores Running).
-        onThoughtClick = { viewModel.onEvent(GameUiEvent.Thought) }, // Running only (VM ignores Idle).
+        onThoughtClick = { // Running only (VM ignores Idle).
+            viewModel.onEvent( // Positive screen ends with Stop; silence screen ends with Thought.
+                if (fibonacciLevels) GameUiEvent.Stop else GameUiEvent.Thought, // Same persist path.
+            ) // End event choice.
+        }, // End onThoughtClick.
         onDismissSessionSummary = { viewModel.onEvent(GameUiEvent.DismissSessionSummary) }, // Close dialog.
         onOpenHighScores = { viewModel.onEvent(GameUiEvent.OpenHighScores) }, // Dialog Highscore.
         modifier = modifier, // Fill the host.
@@ -134,7 +138,16 @@ fun GameScreen( // Ring + buttons + optional summary.
     modifier: Modifier = Modifier, // From Route.
 ) { // Start GameScreen body.
     val startDescription = stringResource(R.string.start_content_description) // A11y for Start.
-    val thoughtDescription = stringResource(R.string.thought_content_description) // A11y for Thought.
+    val endDescription = stringResource( // A11y for Thought or Stop.
+        if (state.fibonacciLevels) { // Positive training ends with Stop.
+            R.string.stop_content_description // "Stop the session".
+        } else { // Silence training ends with Thought.
+            R.string.thought_content_description // "Log a thought and end the session".
+        }, // End description branch.
+    ) // End endDescription.
+    val endLabel = stringResource( // Visible label on the end button.
+        if (state.fibonacciLevels) R.string.stop else R.string.thought, // Stop or Thought.
+    ) // End endLabel.
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding -> // Insets.
         Column( // Top spacer, focus, buttons.
@@ -182,8 +195,8 @@ fun GameScreen( // Ring + buttons + optional summary.
                 ) { // Start label.
                     Text(text = stringResource(R.string.start)) // "Start".
                 } // End Start Button.
-                Button( // End the attempt when a thought appears.
-                    onClick = onThoughtClick, // GameUiEvent.Thought.
+                Button( // End the attempt: Thought on silence, Stop on positive.
+                    onClick = onThoughtClick, // GameUiEvent.Thought or GameUiEvent.Stop.
                     enabled = state.phase == GamePhase.Running, // Disabled in Idle.
                     colors = ButtonDefaults.buttonColors( // Distinct from Start.
                         containerColor = MaterialTheme.colorScheme.secondary, // Calm green.
@@ -191,11 +204,11 @@ fun GameScreen( // Ring + buttons + optional summary.
                     modifier = Modifier // Tap target + a11y name.
                         .sizeIn(minWidth = 120.dp, minHeight = 48.dp) // Comfortable hit area.
                         .semantics { // Override default button speech.
-                            contentDescription = thoughtDescription // Explicit Thought description.
+                            contentDescription = endDescription // Explicit Thought or Stop description.
                         }, // End semantics.
-                ) { // Thought label.
-                    Text(text = stringResource(R.string.thought)) // "Thought".
-                } // End Thought Button.
+                ) { // End-button label.
+                    Text(text = endLabel) // "Thought" or "Stop".
+                } // End Thought/Stop Button.
             } // End Row.
         } // End main Column.
     } // End Scaffold.
@@ -393,6 +406,25 @@ private fun GameScreenRunningPreview() { // Mid-level tick.
         ) // End GameScreen.
     } // End theme.
 } // End GameScreenRunningPreview.
+
+@Preview(name = "Game — Positive Running", showBackground = true, showSystemUi = true) // Stop enabled.
+@Composable // Preview: positive training Running.
+private fun GameScreenPositiveRunningPreview() { // Mid-level tick on the Stop screen.
+    MindSilenceTheme { // App theme.
+        GameScreen( // Running snapshot with Stop.
+            state = GameUiState( // Sample Running.
+                phase = GamePhase.Running, // Tick UI.
+                level = 3, // Number in the ring.
+                elapsedSecAtLevel = 2, // Partial bar.
+                fibonacciLevels = true, // Positive training: Stop, not Thought.
+            ), // End GameUiState.
+            onStartClick = {}, // Preview stub.
+            onThoughtClick = {}, // Preview stub.
+            onDismissSessionSummary = {}, // Preview stub.
+            onOpenHighScores = {}, // Preview stub.
+        ) // End GameScreen.
+    } // End theme.
+} // End GameScreenPositiveRunningPreview.
 
 @Preview(name = "Game — Session summary", showBackground = true, showSystemUi = true) // Dialog.
 @Composable // Preview: summary over Idle.

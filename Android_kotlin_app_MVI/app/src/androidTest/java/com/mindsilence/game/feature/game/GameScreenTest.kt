@@ -1,5 +1,6 @@
 package com.mindsilence.game.feature.game
 
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -61,6 +62,31 @@ class GameScreenTest {
         composeRule.onNodeWithContentDescription("Log a thought and end the session")
             .assertIsEnabled()
         composeRule.onNodeWithText("2").assertIsDisplayed()
+        composeRule.onNodeWithText("Thought").assertIsDisplayed()
+    }
+
+    @Test
+    fun positiveTrainingShowsStopInsteadOfThought() {
+        composeRule.setContent {
+            MindSilenceTheme {
+                GameScreen(
+                    state = GameUiState(
+                        phase = GamePhase.Running,
+                        level = 2,
+                        elapsedSecAtLevel = 1,
+                        fibonacciLevels = true,
+                    ),
+                    onStartClick = {},
+                    onThoughtClick = {},
+                    onDismissSessionSummary = {},
+                    onOpenHighScores = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Stop").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Stop the session").assertIsEnabled()
+        composeRule.onNodeWithText("Thought").assertDoesNotExist()
     }
 
     @Test
