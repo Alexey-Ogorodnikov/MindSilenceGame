@@ -36,6 +36,7 @@ class GameViewModel( // All session rules live here, not in GameScreen.
         when (event) { // Ignore illegal Start/Thought via the private handlers.
             GameUiEvent.Start -> startSession() // Idle → Running at level 1.
             GameUiEvent.Thought -> onThought() // End the attempt; ignore if Idle.
+            GameUiEvent.Stop -> onThought() // Stop ends the same session as Thought.
             GameUiEvent.DismissSessionSummary -> dismissSessionSummary() // Close the dialog only.
             GameUiEvent.OpenHighScores -> openHighScores() // Close summary then navigate.
             GameUiEvent.LeaveTraining -> leaveTraining() // Back to menu.

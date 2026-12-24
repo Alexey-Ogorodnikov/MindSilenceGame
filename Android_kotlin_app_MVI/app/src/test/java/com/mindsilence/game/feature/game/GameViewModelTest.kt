@@ -167,6 +167,33 @@ class GameViewModelTest {
     }
 
     @Test
+    fun `stop ends a running positive session`() = runTest {
+        val viewModel = GameViewModel(fibonacciLevels = true)
+
+        viewModel.onEvent(GameUiEvent.Start)
+        runCurrent()
+        viewModel.onEvent(GameUiEvent.Stop)
+        runCurrent()
+
+        assertEquals(GamePhase.Idle, viewModel.state.value.phase)
+        assertEquals(
+            SessionSummary(levelReached = 1, bestToday = 1, totalSeconds = 0),
+            viewModel.state.value.sessionSummary,
+        )
+    }
+
+    @Test
+    fun `stop in idle is no-op`() = runTest {
+        val viewModel = GameViewModel(fibonacciLevels = true)
+
+        viewModel.onEvent(GameUiEvent.Stop)
+        runCurrent()
+
+        assertEquals(GamePhase.Idle, viewModel.state.value.phase)
+        assertEquals(0, viewModel.state.value.level)
+    }
+
+    @Test
     fun `thought emits haptic effect`() = runTest {
         val viewModel = GameViewModel()
         viewModel.onEvent(GameUiEvent.Start)

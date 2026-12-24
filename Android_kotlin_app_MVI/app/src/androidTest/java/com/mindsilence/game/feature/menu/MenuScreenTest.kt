@@ -200,6 +200,8 @@ class MenuScreenTest {
         composeRule.onNodeWithText("How to train").assertIsDisplayed()
         composeRule.onNodeWithText("This exercise trains positive thinking.", substring = true)
             .assertIsDisplayed()
+        composeRule.onNodeWithText("When you want to finish — tap Stop.", substring = true)
+            .assertIsDisplayed()
         composeRule.onNodeWithText("OK").performClick()
         assertTrue(dismissed)
     }

@@ -17,8 +17,8 @@ android { // Android application configuration
         applicationId = "com.mindsilence.game" // Play Store / device package name
         minSdk = 26 // lowest supported Android version (8.0)
         targetSdk = 36 // behavior target API
-        versionCode = 3 // integer version for Play updates; must exceed any code already uploaded
-        versionName = "1.1" // user-visible version string
+        versionCode = 4 // integer version for Play updates; must exceed any code already uploaded
+        versionName = "1.2" // user-visible version string
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" // runner for androidTest
     }
